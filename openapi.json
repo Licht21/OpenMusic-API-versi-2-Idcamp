@@ -1,0 +1,1507 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OpenMusic API",
+    "version": "2.0.0",
+    "description": "REST API for managing music, albums, users, playlists, collaborations, and playlist activities."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server. Set HOST and PORT to configure the server address."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Albums",
+      "description": "Create and manage albums."
+    },
+    {
+      "name": "Songs",
+      "description": "Create, search, and manage songs."
+    },
+    {
+      "name": "Users",
+      "description": "Register users."
+    },
+    {
+      "name": "Authentications",
+      "description": "Log in, refresh access tokens, and revoke refresh tokens."
+    },
+    {
+      "name": "Playlists",
+      "description": "Manage playlists and their songs. These endpoints require an access token."
+    },
+    {
+      "name": "Collaborations",
+      "description": "Manage playlist collaborators. These endpoints require an access token."
+    },
+    {
+      "name": "Playlist Activities",
+      "description": "Read playlist song activity history. This endpoint requires an access token."
+    }
+  ],
+  "paths": {
+    "/albums": {
+      "post": {
+        "tags": ["Albums"],
+        "summary": "Create an album",
+        "operationId": "createAlbum",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/AlbumInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Album created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAlbumResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/albums/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "get": {
+        "tags": ["Albums"],
+        "summary": "Get an album and its songs",
+        "operationId": "getAlbumById",
+        "responses": {
+          "200": {
+            "description": "Album retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAlbumResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Albums"],
+        "summary": "Update an album",
+        "operationId": "updateAlbum",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/AlbumInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Album updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Albums"],
+        "summary": "Delete an album",
+        "operationId": "deleteAlbum",
+        "responses": {
+          "200": {
+            "description": "Album deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/songs": {
+      "get": {
+        "tags": ["Songs"],
+        "summary": "Get songs",
+        "description": "Returns song IDs, titles, and performers. Filters are case-insensitive partial matches and may be used separately or together.",
+        "operationId": "getSongs",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "Filter by a substring of the song title.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "open"
+          },
+          {
+            "name": "performer",
+            "in": "query",
+            "required": false,
+            "description": "Filter by a substring of the performer name.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "artist"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Songs retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSongsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Create a song",
+        "operationId": "createSong",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SongInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Song created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSongResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/songs/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "get": {
+        "tags": ["Songs"],
+        "summary": "Get a song by ID",
+        "operationId": "getSongById",
+        "responses": {
+          "200": {
+            "description": "Song retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSongResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Songs"],
+        "summary": "Update a song",
+        "operationId": "updateSong",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SongInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Song updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Songs"],
+        "summary": "Delete a song",
+        "operationId": "deleteSong",
+        "responses": {
+          "200": {
+            "description": "Song deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/users": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Register a user",
+        "operationId": "registerUser",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UserInput"
+        },
+        "responses": {
+          "201": {
+            "description": "User registered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/authentications": {
+      "post": {
+        "tags": ["Authentications"],
+        "summary": "Log in",
+        "description": "Verifies user credentials and returns an access token and a refresh token.",
+        "operationId": "createAuthentication",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/LoginInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Authentication succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "401": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Authentications"],
+        "summary": "Refresh an access token",
+        "description": "Verifies a stored refresh token and returns a new access token.",
+        "operationId": "refreshAuthentication",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/RefreshTokenInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Access token refreshed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Authentications"],
+        "summary": "Revoke a refresh token",
+        "operationId": "revokeAuthentication",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/RefreshTokenInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Refresh token removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/playlists": {
+      "post": {
+        "tags": ["Playlists"],
+        "summary": "Create a playlist",
+        "operationId": "createPlaylist",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/PlaylistInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Playlist created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePlaylistResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Playlists"],
+        "summary": "Get accessible playlists",
+        "description": "Returns playlists owned by or shared with the authenticated user.",
+        "operationId": "getPlaylists",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playlists retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPlaylistsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/playlists/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "delete": {
+        "tags": ["Playlists"],
+        "summary": "Delete an owned playlist",
+        "operationId": "deletePlaylist",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playlist deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/playlists/{id}/songs": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "post": {
+        "tags": ["Playlists"],
+        "summary": "Add a song to a playlist",
+        "operationId": "addSongToPlaylist",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/PlaylistSongInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Song added to playlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Playlists"],
+        "summary": "Get playlist songs",
+        "description": "Returns the playlist metadata and its songs for the owner or a collaborator.",
+        "operationId": "getPlaylistSongs",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playlist and songs retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPlaylistSongsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Playlists"],
+        "summary": "Remove a song from a playlist",
+        "operationId": "removeSongFromPlaylist",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/PlaylistSongInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Song removed from playlist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/collaborations": {
+      "post": {
+        "tags": ["Collaborations"],
+        "summary": "Add a playlist collaborator",
+        "description": "Only the playlist owner can add a collaborator.",
+        "operationId": "createCollaboration",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CollaborationInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Collaborator added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCollaborationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Collaborations"],
+        "summary": "Remove a playlist collaborator",
+        "description": "Only the playlist owner can remove a collaborator.",
+        "operationId": "deleteCollaboration",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CollaborationInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Collaborator removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/playlists/{id}/activities": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceId"
+        }
+      ],
+      "get": {
+        "tags": ["Playlist Activities"],
+        "summary": "Get playlist activity history",
+        "description": "Returns song add/delete activity for a playlist accessible to the authenticated user.",
+        "operationId": "getPlaylistActivities",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playlist activities retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPlaylistActivitiesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/AuthenticationRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ClientError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use the accessToken returned by POST /authentications."
+      }
+    },
+    "parameters": {
+      "ResourceId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Unique resource ID.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "playlist-abc123"
+      }
+    },
+    "requestBodies": {
+      "AlbumInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AlbumInput"
+            },
+            "example": {
+              "name": "Open Album",
+              "year": 2024
+            }
+          }
+        }
+      },
+      "SongInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SongInput"
+            },
+            "example": {
+              "title": "Open Song",
+              "year": 2024,
+              "genre": "Pop",
+              "performer": "Open Artist",
+              "duration": 240,
+              "albumId": "album-abc123"
+            }
+          }
+        }
+      },
+      "UserInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UserInput"
+            },
+            "example": {
+              "username": "musicfan",
+              "password": "secure-password",
+              "fullname": "Music Fan"
+            }
+          }
+        }
+      },
+      "LoginInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LoginInput"
+            },
+            "example": {
+              "username": "musicfan",
+              "password": "secure-password"
+            }
+          }
+        }
+      },
+      "RefreshTokenInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RefreshTokenInput"
+            }
+          }
+        }
+      },
+      "PlaylistInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistInput"
+            },
+            "example": {
+              "name": "My Favorites"
+            }
+          }
+        }
+      },
+      "PlaylistSongInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistSongInput"
+            },
+            "example": {
+              "songId": "song-abc123"
+            }
+          }
+        }
+      },
+      "CollaborationInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CollaborationInput"
+            },
+            "example": {
+              "playlistId": "playlist-abc123",
+              "userId": "user-abc123"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "AlbumInput": {
+        "type": "object",
+        "required": ["name", "year"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          }
+        }
+      },
+      "SongInput": {
+        "type": "object",
+        "required": ["title", "year", "genre", "performer"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "performer": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "description": "Duration in seconds; omitted values are stored as null."
+          },
+          "albumId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Associated album ID; omitted values are stored as null."
+          }
+        }
+      },
+      "UserInput": {
+        "type": "object",
+        "required": ["username", "password", "fullname"],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          },
+          "fullname": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "RefreshTokenInput": {
+        "type": "object",
+        "required": ["refreshToken"],
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaylistInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaylistSongInput": {
+        "type": "object",
+        "required": ["songId"],
+        "properties": {
+          "songId": {
+            "type": "string"
+          }
+        }
+      },
+      "CollaborationInput": {
+        "type": "object",
+        "required": ["playlistId", "userId"],
+        "properties": {
+          "playlistId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        }
+      },
+      "Album": {
+        "type": "object",
+        "required": ["id", "name", "year"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          }
+        }
+      },
+      "Song": {
+        "type": "object",
+        "required": ["id", "title", "year", "performer", "genre"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "performer": {
+            "type": "string"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "integer",
+            "nullable": true
+          },
+          "album_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Album foreign key returned by the database."
+          }
+        }
+      },
+      "SongSummary": {
+        "type": "object",
+        "required": ["id", "title", "performer"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "performer": {
+            "type": "string"
+          }
+        }
+      },
+      "AlbumWithSongs": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Album"
+          },
+          {
+            "type": "object",
+            "required": ["songs"],
+            "properties": {
+              "songs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Song"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Playlist": {
+        "type": "object",
+        "required": ["id", "name", "username"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaylistWithSongs": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Playlist"
+          },
+          {
+            "type": "object",
+            "required": ["songs"],
+            "properties": {
+              "songs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SongSummary"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PlaylistActivity": {
+        "type": "object",
+        "required": ["username", "title", "action", "time"],
+        "properties": {
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "enum": ["add", "delete"]
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreateAlbumResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["albumId"],
+            "properties": {
+              "albumId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GetAlbumResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["album"],
+            "properties": {
+              "album": {
+                "$ref": "#/components/schemas/AlbumWithSongs"
+              }
+            }
+          }
+        }
+      },
+      "GetSongsResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["songs"],
+            "properties": {
+              "songs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SongSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateSongResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["songId"],
+            "properties": {
+              "songId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GetSongResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["song"],
+            "properties": {
+              "song": {
+                "$ref": "#/components/schemas/Song"
+              }
+            }
+          }
+        }
+      },
+      "CreateUserResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["userId"],
+            "properties": {
+              "userId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["accessToken", "refreshToken"],
+            "properties": {
+              "accessToken": {
+                "type": "string"
+              },
+              "refreshToken": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "RefreshResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["accessToken"],
+            "properties": {
+              "accessToken": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CreatePlaylistResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["playlistId"],
+            "properties": {
+              "playlistId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GetPlaylistsResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["playlists"],
+            "properties": {
+              "playlists": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Playlist"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GetPlaylistSongsResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["playlist"],
+            "properties": {
+              "playlist": {
+                "$ref": "#/components/schemas/PlaylistWithSongs"
+              }
+            }
+          }
+        }
+      },
+      "GetPlaylistActivitiesResponse": {
+        "type": "object",
+        "required": ["status", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "data": {
+            "type": "object",
+            "required": ["playlistId", "activities"],
+            "properties": {
+              "playlistId": {
+                "type": "string"
+              },
+              "activities": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlaylistActivity"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateCollaborationResponse": {
+        "type": "object",
+        "required": ["status", "message", "data"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": ["collaborationId"],
+            "properties": {
+              "collaborationId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "MessageResponse": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["success"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ClientErrorResponse": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["fail"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ServerErrorResponse": {
+        "type": "object",
+        "required": ["status", "message"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["error"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthenticationErrorResponse": {
+        "type": "object",
+        "description": "Hapi JWT authentication error response.",
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "ClientError": {
+        "description": "A client-side error, such as invalid input, a missing resource, or insufficient permissions.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ClientErrorResponse"
+            }
+          }
+        }
+      },
+      "AuthenticationRequired": {
+        "description": "The access token is missing or invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthenticationErrorResponse"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Unexpected server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ServerErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  }
+}
